@@ -120,6 +120,13 @@ function _translatewizard_targets(string $to, $model): array
  * The characters a translation of $model would send to DeepL (a dry run:
  * nothing sent, nothing written).
  */
+// a dialog's text with HTML (Kirby 6 shows only trusted HTML as such – an
+// HtmlString; Kirby 5 the string as it is)
+function _translatewizard_html(string $html)
+{
+    return version_compare(Kirby\Cms\App::version(), '6', '>=') ? new Kirby\Toolkit\HtmlString($html) : $html;
+}
+
 function _translatewizard_chars($model, string $source): int
 {
     $translator = new Translator(null, true);
@@ -181,9 +188,9 @@ Kirby::plugin('kirbydesk/kirby-translatewizard', [
                                         'theme' => 'negative',
                                         'icon'  => 'trash',
                                     ],
-                                    'text' => tt('translatewizard.delete.confirm', [
+                                    'text' => _translatewizard_html(tt('translatewizard.delete.confirm', [
                                         'lang' => '<strong>' . Escape::html($kirby->language()->name()) . '</strong>',
-                                    ]),
+                                    ])),
                                 ],
                             ];
                         },
@@ -236,7 +243,7 @@ Kirby::plugin('kirbydesk/kirby-translatewizard', [
                                         'icon'  => 'translatewizard-translate',
                                         'theme' => 'positive',
                                     ],
-                                    'text' => $text,
+                                    'text' => _translatewizard_html($text),
                                 ],
                             ];
                         },
